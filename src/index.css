@@ -402,7 +402,7 @@ button {
   overflow: hidden;
   color: #ffffff;
   padding: 64px 0 64px;
-  min-height: 525px;
+  min-height: clamp(525px, calc(100vh - 138px), 680px);
   background: #064b9c;
   display: flex;
   align-items: center;
@@ -577,6 +577,7 @@ button {
 
 .hero__right-col {
   position: relative;
+  align-self: stretch;
   min-height: 390px;
   display: flex;
   align-items: flex-end;
