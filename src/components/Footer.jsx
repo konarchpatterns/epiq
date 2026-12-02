@@ -1,17 +1,18 @@
+import { Link } from 'react-router-dom';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import EpiqLogo from './EpiqLogo';
 import { CONTACT_INFO, SERVICES } from '../data/landingData';
 import ScrollReveal from './ScrollReveal';
 
 const QUICK_LINKS = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#why-epiq' },
-  { label: 'Why EPIQ', href: '#why-epiq' },
-  { label: 'Clients', href: '#testimonials' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Home', to: '/#home' },
+  { label: 'About', to: '/about' },
+  { label: 'Why EPIQ', to: '/#why-epiq' },
+  { label: 'Clients', to: '/#testimonials' },
+  { label: 'Contact', to: '/#contact' },
 ];
 
-export default function Footer({ onSelectService }) {
+export default function Footer() {
   return (
     <footer className="footer">
       <div className="container footer__top">
@@ -31,9 +32,9 @@ export default function Footer({ onSelectService }) {
             <ul className="footer__list">
               {QUICK_LINKS.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className="footer__link">
+                  <Link to={link.to} className="footer__link">
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -46,13 +47,12 @@ export default function Footer({ onSelectService }) {
             <ul className="footer__list">
               {SERVICES.map((service) => (
                 <li key={service.id}>
-                  <a
-                    href="#services"
+                  <Link
+                    to={`/services/${service.slug}`}
                     className="footer__link"
-                    onClick={() => onSelectService?.(service)}
                   >
                     {service.title}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -1,23 +1,44 @@
 import { useState, useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, Phone, Send, X } from 'lucide-react';
 import EpiqLogo from './EpiqLogo';
 import { CONTACT_INFO, SERVICES } from '../data/landingData';
 
 const NAV_LINKS = [
-  { id: 'home', label: 'Home', href: '#home' },
-  { id: 'services', label: 'Services', href: '#services', hasDropdown: true },
-  { id: 'about', label: 'About', href: '#why-epiq' },
-  { id: 'why-epiq', label: 'Why EPIQ', href: '#why-epiq' },
-  { id: 'clients', label: 'Clients', href: '#testimonials' },
-  { id: 'contact', label: 'Contact', href: '#contact' },
+  { id: 'home', label: 'Home', to: '/#home' },
+  { id: 'services', label: 'Services', to: '/#services', hasDropdown: true },
+  { id: 'about', label: 'About', to: '/about' },
+  { id: 'why-epiq', label: 'Why EPIQ', to: '/#why-epiq' },
+  { id: 'clients', label: 'Clients', to: '/#testimonials' },
+  { id: 'contact', label: 'Contact', to: '/#contact' },
 ];
 
-export default function Navbar({ onSelectService }) {
+export default function Navbar() {
+  const location = useLocation();
+  const isServicePage = location.pathname.startsWith('/services');
+  const isAboutPage = location.pathname === '/about';
   const [activeId, setActiveId] = useState('home');
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const dropdownRef = useRef(null);
+  const closeTimerRef = useRef(null);
+
+  const openServicesMenu = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setServicesOpen(true);
+  };
+
+  const scheduleCloseServicesMenu = () => {
+    closeTimerRef.current = setTimeout(() => {
+      setServicesOpen(false);
+    }, 120);
+  };
+
+  const currentActive = isServicePage ? 'services' : isAboutPage ? 'about' : activeId;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -53,14 +74,15 @@ export default function Navbar({ onSelectService }) {
                 key={link.id}
                 className="navbar__dropdown-wrap"
                 ref={dropdownRef}
-                onMouseEnter={() => setServicesOpen(true)}
-                onMouseLeave={() => setServicesOpen(false)}
+                onMouseEnter={openServicesMenu}
+                onMouseLeave={scheduleCloseServicesMenu}
               >
-                <a
-                  href={link.href}
-                  className={`navbar__link ${activeId === link.id ? 'navbar__link--active' : ''}`}
-                  onClick={(e) => {
-                    e.preventDefault();
+                <button
+                  type="button"
+                  className={`navbar__link navbar__link--btn ${
+                    currentActive === link.id ? 'navbar__link--active' : ''
+                  }`}
+                  onClick={() => {
                     setServicesOpen((prev) => !prev);
                     setActiveId(link.id);
                   }}
@@ -71,37 +93,36 @@ export default function Navbar({ onSelectService }) {
                     size={14}
                     className={`navbar__chevron ${servicesOpen ? 'is-rotated' : ''}`}
                   />
-                </a>
+                </button>
 
                 {servicesOpen && (
                   <div className="navbar__dropdown" role="menu">
                     {SERVICES.map((service) => (
-                      <a
+                      <Link
                         key={service.id}
-                        href="#services"
+                        to={`/services/${service.slug}`}
                         role="menuitem"
                         className="navbar__dropdown-item"
                         onClick={() => {
                           setServicesOpen(false);
                           setActiveId('services');
-                          onSelectService?.(service);
                         }}
                       >
                         <span className="navbar__dropdown-title">{service.title}</span>
-                      </a>
+                      </Link>
                     ))}
                   </div>
                 )}
               </div>
             ) : (
-              <a
+              <Link
                 key={link.id}
-                href={link.href}
-                className={`navbar__link ${activeId === link.id ? 'navbar__link--active' : ''}`}
+                to={link.to}
+                className={`navbar__link ${currentActive === link.id ? 'navbar__link--active' : ''}`}
                 onClick={() => handleLinkClick(link.id)}
               >
                 {link.label}
-              </a>
+              </Link>
             )
           )}
         </nav>
@@ -135,17 +156,31 @@ export default function Navbar({ onSelectService }) {
         <div className="navbar__mobile">
           <div className="container navbar__mobile-inner">
             {NAV_LINKS.map((link) => (
-              <a
+              <Link
                 key={link.id}
-                href={link.href}
+                to={link.to}
                 className={`navbar__mobile-link ${
-                  activeId === link.id ? 'navbar__mobile-link--active' : ''
+                  currentActive === link.id ? 'navbar__mobile-link--active' : ''
                 }`}
                 onClick={() => handleLinkClick(link.id)}
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
+
+            <div className="navbar__mobile-services">
+              {SERVICES.map((service) => (
+                <Link
+                  key={service.id}
+                  to={`/services/${service.slug}`}
+                  className="navbar__mobile-sublink"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {service.title}
+                </Link>
+              ))}
+            </div>
+
             <div className="navbar__mobile-footer">
               <a href={CONTACT_INFO.phoneHref} className="navbar__phone">
                 <Phone size={15} />

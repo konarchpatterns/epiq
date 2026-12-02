@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   GraduationCap,
@@ -19,7 +20,7 @@ const ICON_MAP = {
   'user-search': UserSearch,
 };
 
-export default function ServicesSection({ onSelectService }) {
+export default function ServicesSection() {
   return (
     <section id="services" className="services section-padding">
       {/* Decorative top-left flowing blue wave */}
@@ -135,17 +136,9 @@ export default function ServicesSection({ onSelectService }) {
                 delay={(idx % 3) * 90 + Math.floor(idx / 3) * 60}
                 className="reveal-stretch"
               >
-                <article
+                <Link
+                  to={`/services/${service.slug}`}
                   className="service-card"
-                  onClick={() => onSelectService(service)}
-                  tabIndex={0}
-                  role="button"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onSelectService(service);
-                    }
-                  }}
                 >
                   <span className="service-card__corner" aria-hidden="true" />
 
@@ -160,11 +153,11 @@ export default function ServicesSection({ onSelectService }) {
 
                   <span
                     className="service-card__arrow"
-                    aria-label={`Learn more about ${service.title}`}
+                    aria-label={`Explore ${service.title}`}
                   >
                     <ArrowRight size={15} strokeWidth={2.4} />
                   </span>
-                </article>
+                </Link>
               </ScrollReveal>
             );
           })}
